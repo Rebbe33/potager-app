@@ -94,7 +94,12 @@ export default function Page() {
 
   // --- Actions ---
   const marquerFaits = async (liste) => {
-    const rows = liste.map((t) => ({ culture_id: t.culture.id, parcelle_id: t.parcelleId, type: t.type }));
+    const rows = liste.map((t) => ({
+      culture_id: t.culture ? t.culture.id : null,
+      parcelle_id: t.parcelleId,
+      type: t.type,
+      note: t.cle && t.cle !== t.type ? t.cle : null,
+    }));
     const { error } = await supabase.from('potager_taches').insert(rows);
     if (error) setErreur(error.message);
     await chargerDonnees();

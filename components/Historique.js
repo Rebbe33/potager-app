@@ -1,14 +1,6 @@
 'use client';
 
-const TYPES = {
-  arrosage: '💧 Arrosage',
-  protection: '❄️ Protection gel',
-  chaleur: '🔥 Chaleur',
-  vent: '💨 Vent',
-  limaces: '🐌 Limaces',
-  mildiou: '🍄 Mildiou',
-  recolte: '🧺 Récolte',
-};
+import { TYPES } from '../lib/types';
 
 export default function Historique({ faits, cultures, parcelles, onAnnuler }) {
   const cMap = Object.fromEntries(cultures.map((c) => [c.id, c]));
@@ -20,11 +12,12 @@ export default function Historique({ faits, cultures, parcelles, onAnnuler }) {
     <section className="card">
       {faits.slice(0, 80).map((f) => {
         const d = new Date(f.done_at);
+        const t = TYPES[f.type];
         return (
           <div key={f.id} className="ligne">
             <div>
               <b>
-                {TYPES[f.type] || f.type} · {cMap[f.culture_id]?.nom || 'culture retirée'}
+                {t ? `${t[0]} ${t[1]}` : f.type} · {f.culture_id ? cMap[f.culture_id]?.nom || 'culture retirée' : 'Toute la parcelle'}
               </b>
               <div className="muted">
                 {pMap[f.parcelle_id]?.nom ? pMap[f.parcelle_id].nom + ' · ' : ''}

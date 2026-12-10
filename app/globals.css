@@ -132,3 +132,8 @@ input[type='checkbox'] { width: auto; }
 }
 .tabs button span { font-size: 20px; }
 .tabs button.on { color: var(--vert); background: var(--vert-clair); font-weight: 700; }
+
+/* Filtre des types de tâches */
+.filtre summary { list-style: none; }
+.btnchip { border: 1px solid var(--bord); cursor: pointer; color: var(--texte); font: inherit; font-size: 12.5px; }
+.btnchip.off { background: transparent; text-decoration: line-through; opacity: 0.55; }

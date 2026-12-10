@@ -1,16 +1,8 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { emojiMeteo } from '../lib/meteo';
-
-const TYPES = {
-  arrosage: ['💧', 'Arroser'],
-  protection: ['❄️', 'Protéger du gel'],
-  chaleur: ['🔥', 'Forte chaleur'],
-  vent: ['💨', 'Vent fort'],
-  limaces: ['🐌', 'Limaces'],
-  mildiou: ['🍄', 'Mildiou'],
-  recolte: ['🧺', 'Récolte'],
-};
+import { TYPES, ORDRE } from '../lib/types';
 
 function grouper(taches) {
   const map = new Map();
@@ -21,15 +13,33 @@ function grouper(taches) {
     g.prio = Math.max(g.prio, t.prio);
     g.items.push(t);
   });
-  return [...map.values()].sort((a, b) => b.prio - a.prio);
+  return [...map.values()].sort((a, b) => b.prio - a.prio || ORDRE.indexOf(a.type) - ORDRE.indexOf(b.type));
 }
 
 export default function Aujourdhui({ m, hours, taches, reportees, nbCultures, chargement, onFait, goCultures }) {
+  // Types de tâches masqués (mémorisés sur ce téléphone)
+  const [masques, setMasques] = useState([]);
+  useEffect(() => {
+    try {
+      const s = localStorage.getItem('potager_masques');
+      if (s) setMasques(JSON.parse(s));
+    } catch {}
+  }, []);
+  const bascule = (type) => {
+    const n = masques.includes(type) ? masques.filter((x) => x !== type) : [...masques, type];
+    setMasques(n);
+    try {
+      localStorage.setItem('potager_masques', JSON.stringify(n));
+    } catch {}
+  };
+
   if (!m) {
     return <p className="muted center">Chargement de la météo…</p>;
   }
   const strip = hours.slice(m.i, m.i + 24);
-  const groupes = grouper(taches);
+  const visibles = taches.filter((t) => !masques.includes(t.type));
+  const groupes = grouper(visibles);
+  const nbCaches = taches.length - visibles.length;
 
   return (
     <div>
@@ -63,6 +73,25 @@ export default function Aujourdhui({ m, hours, taches, reportees, nbCultures, ch
       </section>
 
       <h2>À faire maintenant</h2>
+
+      <details className="card filtre">
+        <summary className="muted">
+          Types de tâches affichés{masques.length ? ` · ${masques.length} masqué${masques.length > 1 ? 's' : ''}` : ''}
+        </summary>
+        <div className="chips">
+          {ORDRE.map((t) => (
+            <button
+              key={t}
+              type="button"
+              className={'chip btnchip' + (masques.includes(t) ? ' off' : '')}
+              onClick={() => bascule(t)}
+            >
+              {TYPES[t][0]} {TYPES[t][1]}
+            </button>
+          ))}
+        </div>
+      </details>
+
       {chargement ? (
         <p className="muted">Chargement…</p>
       ) : nbCultures === 0 ? (
@@ -73,6 +102,7 @@ export default function Aujourdhui({ m, hours, taches, reportees, nbCultures, ch
       ) : groupes.length === 0 ? (
         <div className="card center">
           <p>🌿 Rien à faire pour l’instant, tout va bien.</p>
+          {nbCaches > 0 && <p className="muted">{nbCaches} tâche{nbCaches > 1 ? 's' : ''} masquée{nbCaches > 1 ? 's' : ''} par ton filtre.</p>}
         </div>
       ) : (
         groupes.map((g) => {
@@ -95,7 +125,7 @@ export default function Aujourdhui({ m, hours, taches, reportees, nbCultures, ch
               {g.items.map((t) => (
                 <div key={t.id} className="ligne">
                   <div>
-                    <b>{t.culture.nom}</b>
+                    <b>{t.culture ? t.culture.nom : 'Toute la parcelle'}</b>
                     <div className="muted">{t.detail}</div>
                   </div>
                   <button className="btn small" onClick={() => onFait([t])}>
