@@ -30,7 +30,7 @@ export default function Page() {
   const [chargement, setChargement] = useState(true);
 
   const chargerDonnees = useCallback(async () => {
-    const il7j = new Date(Date.now() - 7 * 86400000);
+    const il7j = new Date(Date.now() - 21 * 86400000);
     const [p, c, f, m] = await Promise.all([
       supabase.from('potager_parcelles').select('*').order('ordre').order('nom'),
       supabase.from('potager_cultures').select('*').eq('actif', true).order('nom'),
