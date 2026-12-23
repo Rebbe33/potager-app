@@ -178,6 +178,7 @@ export default function Page() {
         {tab === 'jour' && (
           <Aujourdhui
             m={m}
+            now={now}
             hours={hours}
             taches={taches}
             reportees={reportees}

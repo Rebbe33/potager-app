@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { emojiMeteo } from '../lib/meteo';
+import { emojiMeteo, quand } from '../lib/meteo';
 import { TYPES, ORDRE } from '../lib/types';
 
 function grouper(taches) {
@@ -16,7 +16,7 @@ function grouper(taches) {
   return [...map.values()].sort((a, b) => b.prio - a.prio || ORDRE.indexOf(a.type) - ORDRE.indexOf(b.type));
 }
 
-export default function Aujourdhui({ m, hours, taches, reportees, nbCultures, chargement, onFait, goCultures }) {
+export default function Aujourdhui({ m, now, hours, taches, reportees, nbCultures, chargement, onFait, goCultures }) {
   // Types de tâches masqués (mémorisés sur ce téléphone)
   const [masques, setMasques] = useState([]);
   useEffect(() => {
@@ -54,7 +54,7 @@ export default function Aujourdhui({ m, hours, taches, reportees, nbCultures, ch
         <div className="chips">
           <span className="chip">Pluie 6 h : {m.rainNext6.toFixed(1)} mm</span>
           <span className="chip">
-            Min 12 h : {Math.round(m.minT)}° ({m.minKey.slice(11, 13)}h)
+            Min 48 h : {Math.round(m.min48T)}° ({quand(m.min48Key, now)})
           </span>
           <span className="chip">Max 24 h : {Math.round(m.maxT)}°</span>
           <span className="chip">Rafales : {Math.round(m.gust)} km/h</span>
